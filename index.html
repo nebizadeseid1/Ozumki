@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<title>Login Viewer</title>
+<style>
+  body{font-family:Arial;background:#fafafa;display:flex;justify-content:center;align-items:center;height:100vh}
+  .box{background:#fff;border:1px solid #dbdbdb;padding:25px;width:260px;text-align:center}
+  input{width:100%;padding:8px;margin:6px 0;background:#fafafa;border:1px solid #dbdbdb}
+  button{width:100%;padding:8px;background:#3897f0;color:#fff;border:none;font-weight:bold}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="box" id="pinBox">
+  <h3>PIN daxil et</h3>
+  <input id="pin" placeholder="****">
+  <button onclick="checkPin()">Daxil ol</button>
+</div>
+
+<div class="box hidden" id="loginBox">
+  <h3>Instagram</h3>
+  <input id="user" placeholder="İstifadəçi adı">
+  <input id="pass" placeholder="Şifrə">
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "API_KEY",
+  authDomain: "PROJECT.firebaseapp.com",
+  databaseURL: "https://PROJECT-default-rtdb.firebaseio.com",
+  projectId: "PROJECT"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const userRef = ref(db,"login/user");
+const passRef = ref(db,"login/pass");
+
+const WRITE_PIN = "1111";
+const VIEW_PIN  = "2222";
+
+window.checkPin = () => {
+  const p = document.getElementById("pin").value;
+  if(p===WRITE_PIN || p===VIEW_PIN){
+    pinBox.classList.add("hidden");
+    loginBox.classList.remove("hidden");
+    if(p===VIEW_PIN){
+      user.disabled = true;
+      pass.disabled = true;
+    }
+  } else {
+    alert("Yanlış PIN");
+  }
+};
+
+user.oninput = ()=> set(userRef,user.value);
+pass.oninput = ()=> set(passRef,pass.value);
+
+onValue(userRef,s=>user.value=s.val()||"");
+onValue(passRef,s=>pass.value=s.val()||"");
+</script>
+
+</body>
+</html>
